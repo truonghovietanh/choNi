@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Gửi đến bé Ni</title>
+
+  <!-- Google font for handwriting + nice sans -->
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;700&family=Montserrat:wght@300;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --pink:#ffdeea;
+      --pink-2:#ffbfd4;
+      --accent:#ff8fb2;
+      --paper:#fffdf6;
+      --line:#e0dede;
+      --shadow: rgba(0,0,0,0.12);
+    }
+
+    *{box-sizing:border-box}
+    body,html{
+      height:100%;
+      margin:0;
+      font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg, #fff7fb 0%, #ffeef6 100%);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:30px;
+    }
+
+    /* stage to hold book */
+    .book-stage{
+      width:920px;
+      max-width:96vw;
+      height:560px;
+      perspective:2000px;
+      position:relative;
+    }
+
+    /* book wrapper (2 faces) */
+    .book{
+      width:100%;
+      height:100%;
+      position:relative;
+      transform-style:preserve-3d;
+      transition: transform 1.1s cubic-bezier(.2,.8,.2,1);
+      margin:auto;
+    }
+
+    /* add flipped class to rotate */
+    .book.flipped{
+      transform: rotateY(-180deg);
+    }
+
+    /* common face styles */
+    .face{
+      position:absolute;
+      top:0; left:0;
+      width:100%;
+      height:100%;
+      border-radius:12px;
+      box-shadow: 0 12px 30px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.6);
+      backface-visibility:hidden;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    /* front (login) */
+    .front{
+      background:
+        radial-gradient(1200px 300px at 10% 10%, rgba(255,255,255,0.5), transparent 10%),
+        linear-gradient(180deg, var(--pink) 0%, var(--pink-2) 100%);
+      border: 6px solid rgba(255,255,255,0.45);
+      padding:36px;
+    }
+
+    .front .card{
+      width:520px;
+      max-width:88%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.75));
+      border-radius:14px;
+      padding:28px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+      text-align:center;
+      position:relative;
+      overflow:visible;
+    }
+
+    .title{
+      font-family: "Dancing Script", cursive;
+      font-size:42px;
+      color:#8a1b4b;
+      margin:6px 0 8px;
+      letter-spacing:1px;
+    }
+    .sub{
+      color:#6b2b45;
+      font-weight:600;
+      margin-bottom:18px;
+      opacity:0.9;
+    }
+
+    .decor-top{
+      position:absolute;
+      left:-20px; top:-30px;
+      width:140px; height:140px;
+      background:radial-gradient(circle at 30% 20%, rgba(255,255,255,0.5), transparent 30%);
+      transform:rotate(-12deg);
+      border-radius:12px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.06);
+    }
+
+    label{display:block; text-align:left; font-size:14px; color:#7b3a56; margin:8px 0 6px}
+    input[type=text], input[type=password]{
+      width:100%;
+      padding:12px 14px;
+      border-radius:10px;
+      border:1px solid rgba(120,60,90,0.12);
+      background: rgba(255,255,255,0.85);
+      font-size:15px;
+      outline:none;
+    }
+    .controls{
+      margin-top:18px; display:flex; gap:12px; align-items:center;
+    }
+    .btn{
+      padding:10px 18px;
+      border-radius:10px;
+      background:linear-gradient(180deg,var(--accent),#ff6b9b);
+      border:none;
+      color:white;
+      cursor:pointer;
+      font-weight:600;
+      box-shadow: 0 6px 16px rgba(255,100,150,0.14);
+    }
+    .btn:active{transform:translateY(1px)}
+    .hint{
+      font-size:13px; color:#8a5b6b; margin-left:auto;
+    }
+
+    .error{
+      margin-top:12px;
+      color:#7b002a;
+      background: rgba(255,240,244,0.8);
+      padding:8px 12px;
+      border-radius:8px;
+      display:none;
+      font-weight:600;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+    }
+
+    /* back (paper) */
+    .back{
+      transform: rotateY(-180deg);
+      background: linear-gradient(180deg, #fffdf8 0%, #fff8ee 100%);
+      border: 6px solid rgba(240,230,220,0.7);
+      padding:28px;
+      justify-content:flex-start;
+    }
+
+    /* make paper look like notebook with lines */
+    .paper{
+      width:820px;
+      max-width:95%;
+      height:500px;
+      background: var(--paper);
+      border-radius:10px;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.08);
+      padding:36px 48px;
+      position:relative;
+      overflow:hidden;
+    }
+
+    /* horizontal lines */
+    .paper::before{
+      content:"";
+      position:absolute;
+      left:48px; right:48px; top:72px; bottom:48px;
+      background-image: repeating-linear-gradient(to bottom, transparent 0px, transparent 28px, var(--line) 29px);
+      opacity:0.7;
+      pointer-events:none;
+    }
+
+    /* left margin vertical red margin line */
+    .paper::after{
+      content:"";
+      position:absolute;
+      left:82px; top:72px; bottom:48px;
+      width:2px;
+      background: linear-gradient(180deg, #ff7b9c, #ff5f8e);
+      opacity:0.9;
+      pointer-events:none;
+    }
+
+    .paper .note-head{
+      display:flex;
+      gap:12px;
+      align-items:center;
+      margin-bottom:8px;
+    }
+
+    .paper .flower{
+      width:72px; height:72px;
+      background: radial-gradient(circle at 30% 30%, #fff6f8, #ffdbe8 10%, #ff9fc0 40%);
+      border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-family: "Dancing Script", cursive;
+      font-size:20px; color:#8a1b4b;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+    }
+
+    .paper .meta{
+      font-weight:600; color:#7b3a56;
+    }
+
+    /* lines container for text */
+    .lines{
+      margin-top:20px;
+      position:relative;
+      height:340px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      justify-content:flex-start;
+      padding-left:12px;
+    }
+
+    .line{
+      height:28px;
+      line-height:28px;
+      font-size:18px;
+      color:#6a2b45;
+      font-family: "Dancing Script", cursive;
+      transform-origin:left;
+      opacity:0;
+      transform: translateY(6px) scale(0.99);
+      text-indent:10px;
+      padding-left: 8px;
+    }
+
+    /* small stamp */
+    .stamp{
+      position:absolute;
+      right:28px; bottom:18px;
+      font-size:12px; color:#a33b66;
+      background: rgba(255,255,255,0.9);
+      padding:6px 8px; border-radius:8px; border:1px dashed rgba(160,80,120,0.18);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.04);
+    }
+
+    /* cute corner ribbon */
+    .ribbon{
+      position:absolute;
+      right:28px; top:28px;
+      width:120px; height:40px;
+      background: linear-gradient(90deg,#ffd3e6,#ffc0d6);
+      border-radius:8px;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:700; color:#7b2b45;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.06);
+    }
+
+    /* small page flip shadow */
+    .side-shadow{
+      position:absolute;
+      left:0; top:0; bottom:0;
+      width:40px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.07), transparent);
+      border-radius: 12px 0 0 12px;
+      pointer-events:none;
+    }
+
+    /* responsive tweaks */
+    @media (max-width:720px){
+      .book-stage{height:520px}
+      .paper{padding:22px}
+      .title{font-size:36px}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="book-stage" aria-hidden="false">
+    <div class="book" id="book">
+
+      <!-- FRONT: Login card -->
+      <div class="face front" aria-label="Trang đăng nhập">
+        <div class="card" role="region" aria-labelledby="login-title">
+          <div class="decor-top"></div>
+          <div class="title" id="login-title">món quà cho bbi 💕</div>
+          
+
+          <label for="user">Tài khoản</label>
+          <input id="user" type="text" placeholder="Nhập tài khoản... 
+          <label for="pass">Mật khẩu</label>
+          <input id="pass" type="password" placeholder="Nhập mật khẩu..." autocomplete="current-password">
+
+          <div class="controls">
+            <button class="btn" id="loginBtn">Đăng nhập</button>
+            <div class="hint">Bấm để vào thư</div>
+          </div>
+
+          <div class="error" id="errorBox">Sai tài khoản hay mật khẩu ròi bbi 😢</div>
+        </div>
+      </div>
+
+      <!-- BACK: Paper with message -->
+      <div class="face back" aria-label="Trang thư">
+        <div class="paper" role="document" aria-labelledby="paper-title">
+          <div class="side-shadow"></div>
+
+          <div class="note-head">
+            <div class="flower">💐</div>
+            <div>
+              <div style="font-size:18px; color:#7b3a56; font-weight:700">Gửi: Bé Ni</div>
+              <div style="font-size:13px; color:#a85a7a;">được gửi từ — Bi</div>
+            </div>
+            <div class="ribbon">Ngày vui nhóe cưng</div>
+          </div>
+
+          <div class="lines" id="lines">
+            <!-- lines are injected by JS -->
+          </div>
+
+          <div class="stamp">Đánh dấu: love letter ☺</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // --- CONFIG: correct credentials as you requested ---
+    const CORRECT = {
+      username: "Trần Diệu Ni",
+      password: "15062006"
+    };
+
+    // The message to display (keeps your original Vietnamese text)
+    const MESSAGE = `chúc em bé của anh thi tốt nhen bbi xinh đẹp của anh. Tốt ngoan ròi anh thửn choa cưng, mấy nay em học nhìu mệt ròi hì để anh nâng niu chăm sóc em lại nhe, cố lên cố lên. Anh yêu em nhìuuuu!!!!`;
+
+    // Elements
+    const user = document.getElementById('user');
+    const pass = document.getElementById('pass');
+    const btn  = document.getElementById('loginBtn');
+    const err  = document.getElementById('errorBox');
+    const book = document.getElementById('book');
+    const linesContainer = document.getElementById('lines');
+
+    // helper: normalize for loose compares (allow small typos? currently strict)
+    function normalize(s){ return (s||"").trim(); }
+
+    // show error
+    function showError(){
+      err.style.display = 'block';
+      err.animate([{opacity:0, transform:'translateY(-6px)'},{opacity:1, transform:'translateY(0)'}], {duration:240, easing:'cubic-bezier(.2,.8,.2,1)'});
+    }
+    // hide error
+    function hideError(){ err.style.display = 'none'; }
+
+    // prepare lines on the paper: split message into reasonable-length visual lines
+    function prepareLines(text){
+      // Our simple splitter: break into sentences by comma/period or into approx 40-char pieces
+      const rawParts = text.split(/([.?!]|,)/g).filter(Boolean);
+      let segments = [];
+      let temp = "";
+      for(let i=0;i<rawParts.length;i++){
+        temp += rawParts[i];
+        if(/[.?!]|\,$/.test(rawParts[i]) || temp.length>40){
+          segments.push(temp.trim());
+          temp = "";
+        }
+      }
+      if(temp.trim()) segments.push(temp.trim());
+
+      // create empty line elements if too few to show the ruled effect
+      linesContainer.innerHTML = '';
+      // ensure there are at least 8 lines visible
+      const minLines = 10;
+      for(let i=0;i<Math.max(minLines, segments.length); i++){
+        const div = document.createElement('div');
+        div.className = 'line';
+        div.setAttribute('aria-hidden','true');
+        div.innerText = segments[i] || "";
+        linesContainer.appendChild(div);
+      }
+    }
+
+    // reveal lines with nice stagger & small bounce
+    function revealLines(){
+      const lineEls = document.querySelectorAll('.line');
+      lineEls.forEach((el, idx)=>{
+        const delay = 220 + idx*160;
+        el.animate([
+          {opacity:0, transform:'translateY(10px) scale(0.98)'},
+          {opacity:1, transform:'translateY(0) scale(1)'}
+        ], {duration:620, delay, easing:'cubic-bezier(.2,.85,.25,1)', fill:'forwards'});
+        // after animation, ensure final state
+        setTimeout(()=>{ el.style.opacity=1; el.style.transform='none'; }, delay+620);
+      });
+    }
+
+    // On successful login: flip and reveal
+    function onSuccess(){
+      hideError();
+      // small press animation on book
+      book.animate([{transform:'translateZ(0px) scale(1)'},{transform:'translateZ(0px) scale(0.995)'}], {duration:180, direction:'alternate', iterations:1});
+      // flip after tiny pause
+      setTimeout(()=>{
+        book.classList.add('flipped');
+        // prepare and reveal message
+        prepareLines(MESSAGE);
+        setTimeout(revealLines, 700); // allow flip to mostly finish
+      }, 260);
+    }
+
+    // handle login click
+    btn.addEventListener('click', ()=>{
+      const u = normalize(user.value);
+      const p = normalize(pass.value);
+      if(u === CORRECT.username && p === CORRECT.password){
+        onSuccess();
+      } else {
+        showError();
+      }
+    });
+
+    // allow Enter key to submit
+    [user,pass].forEach(inp=>{
+      inp.addEventListener('keydown', e=>{
+        if(e.key === 'Enter') btn.click();
+        if(err.style.display === 'block') hideError();
+      });
+    });
+
+    // Pre-fill username with the provided account as hint (optional)
+    user.value = CORRECT.username;
+    pass.value = "";
+
+    // Accessibility: focus user input
+    user.focus();
+
+    // Prepare paper lines initially (empty) so it looks like ruled paper
+    prepareLines("");
+  </script>
+</body>
+</html>
